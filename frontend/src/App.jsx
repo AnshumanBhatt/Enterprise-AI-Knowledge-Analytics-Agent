@@ -4,19 +4,43 @@
  * Root component of the application
  * Handles:
  * - Authentication context provider
- * - Conditional rendering based on auth state (Landing vs Dashboard)
+ * - React Router setup with protected routes
+ * - Conditional rendering based on auth state
  * - Loading state while checking authentication
  *
- * Flow:
- * 1. App loads → AuthProvider checks for existing session
- * 2. If loading → show loading spinner
- * 3. If authenticated → show Dashboard
- * 4. If not authenticated → show Landing page (login/signup)
+ * Routes:
+ * - / → Landing page (unauthenticated) or redirect to /vault (authenticated)
+ * - /vault → Document upload page (protected)
+ * - /rag-agent → RAG chat interface (protected)
  */
 
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import Landing from './pages/Landing';
-import Dashboard from './pages/Dashboard';
+import Vault from './pages/Vault';
+import RAGAgent from './pages/RAGAgent';
+import Layout from './components/Layout';
+
+/**
+ * Protected Route wrapper
+ * Redirects to landing page if user is not authenticated
+ */
+function ProtectedRoute({ children }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return user ? children : <Navigate to="/" replace />;
+}
 
 /**
  * AppContent Component
@@ -37,19 +61,44 @@ function AppContent() {
     );
   }
 
-  // Render Dashboard if user is authenticated, otherwise show Landing page
-  return user ? <Dashboard /> : <Landing />;
+  return (
+    <Routes>
+      {/* Landing page - shows login/signup or redirects if authenticated */}
+      <Route
+        path="/"
+        element={user ? <Navigate to="/vault" replace /> : <Landing />}
+      />
+
+      {/* Protected routes with Layout */}
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <Layout />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="vault" element={<Vault />} />
+        <Route path="rag-agent" element={<RAGAgent />} />
+      </Route>
+
+      {/* Catch-all redirect */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }
 
 /**
  * Main App Component
- * Wraps the app with AuthProvider
+ * Wraps the app with BrowserRouter and AuthProvider
  */
 function App() {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <BrowserRouter>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 

@@ -4,6 +4,7 @@
  * Provides file upload functionality for ingesting documents into the RAG pipeline
  * Features:
  * - File selection input
+ * - Extraction mode selection (fast or comprehensive with OCR)
  * - Upload to backend /api/ingest endpoint
  * - Loading state during upload
  * - Success/error message display
@@ -12,12 +13,16 @@
 
 import { useState } from 'react';
 import { uploadFile } from '../lib/api';
+import DocumentListModal from './DocumentList';
 
-export default function FileUpload() {
+export default function FileUpload({ onUploadSuccess }) {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState(''); // 'success' or 'error'
+  const [mode, setMode] = useState('fast'); // 'fast' or 'comprehensive'
+  const [showDocuments, setShowDocuments] = useState(false);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   /**
    * Handle file selection
@@ -47,15 +52,23 @@ export default function FileUpload() {
     setMessage('');
 
     try {
-      const data = await uploadFile(file);
+      const data = await uploadFile(file, mode);
 
       // Success
-      setMessage(`Success: ${data.status || 'File uploaded successfully'}`);
+      setMessage(data.message || 'File uploaded successfully');
       setMessageType('success');
       // Reset file input
       setFile(null);
       // Clear the file input element
       document.getElementById('fileInput').value = '';
+
+      // Notify parent component of successful upload
+      if (onUploadSuccess) {
+        onUploadSuccess();
+      }
+
+      // Trigger document list refresh
+      setRefreshTrigger((prev) => prev + 1);
     } catch (error) {
       // Error from backend or network
       setMessage(`Error: ${error.message}`);
@@ -97,6 +110,46 @@ export default function FileUpload() {
             )}
           </div>
 
+          {/* Mode selection */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-3">
+              Extraction Mode
+            </label>
+            <div className="space-y-2">
+              <label className="flex items-center space-x-3 cursor-pointer">
+                <input
+                  type="radio"
+                  name="mode"
+                  value="fast"
+                  checked={mode === 'fast'}
+                  onChange={(e) => setMode(e.target.value)}
+                  disabled={uploading}
+                  className="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300 disabled:opacity-50"
+                />
+                <div className="flex-1">
+                  <span className="font-medium text-gray-900">Fast</span>
+                  <p className="text-sm text-gray-500">Basic text extraction (faster processing)</p>
+                </div>
+              </label>
+
+              <label className="flex items-center space-x-3 cursor-pointer">
+                <input
+                  type="radio"
+                  name="mode"
+                  value="comprehensive"
+                  checked={mode === 'comprehensive'}
+                  onChange={(e) => setMode(e.target.value)}
+                  disabled={uploading}
+                  className="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300 disabled:opacity-50"
+                />
+                <div className="flex-1">
+                  <span className="font-medium text-gray-900">Comprehensive</span>
+                  <p className="text-sm text-gray-500">OCR-enabled extraction (better for scanned documents and images)</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
           {/* Upload button */}
           <button
             onClick={handleUpload}
@@ -127,7 +180,37 @@ export default function FileUpload() {
             The file will be processed and ingested into the RAG pipeline's vector database.
           </p>
         </div>
+
+        {/* Document Library button */}
+        <div className="mt-4">
+          <button
+            onClick={() => setShowDocuments(true)}
+            className="w-full py-2 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-md transition-colors flex items-center justify-center gap-2"
+          >
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
+              />
+            </svg>
+            Document Library
+          </button>
+        </div>
       </div>
+
+      {/* Document Library Modal */}
+      <DocumentListModal
+        isOpen={showDocuments}
+        onClose={() => setShowDocuments(false)}
+        refreshTrigger={refreshTrigger}
+      />
     </div>
   );
 }
