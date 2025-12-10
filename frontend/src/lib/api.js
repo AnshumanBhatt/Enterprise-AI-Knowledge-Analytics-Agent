@@ -104,6 +104,58 @@ export async function generateRAGResponse(query) {
 }
 
 /**
+ * Generate a RAG response with SSE streaming (Server-Sent Events)
+ * Streams task updates and final response in real-time
+ *
+ * @param {string} query - User's question
+ * @param {Function} onEvent - Callback for each SSE event: (event) => void
+ * @returns {Promise<void>} Resolves when stream ends
+ */
+export async function generateRAGResponseStream(query, onEvent) {
+  // Get auth token
+  const { data: { session } } = await supabase.auth.getSession();
+
+  const response = await fetch(`${API_BASE_URL}/api/generate-events`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(session?.access_token && { 'Authorization': `Bearer ${session.access_token}` }),
+    },
+    body: JSON.stringify({ query }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.detail || `HTTP ${response.status}`);
+  }
+
+  // Read SSE stream
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop(); // Keep incomplete line in buffer
+
+    for (const line of lines) {
+      if (line.startsWith('data: ')) {
+        const eventData = JSON.parse(line.slice(6));
+        onEvent(eventData);
+
+        if (eventData.type === 'done') {
+          return; // Stream finished
+        }
+      }
+    }
+  }
+}
+
+/**
  * Get all documents for the authenticated user
  *
  * @returns {Promise} List of document filenames

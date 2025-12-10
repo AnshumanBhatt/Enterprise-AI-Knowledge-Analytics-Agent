@@ -3,14 +3,19 @@
  *
  * Main layout wrapper for authenticated pages
  * Features:
- * - Sidebar navigation for Vault and RAG Agent
- * - User info display
- * - Logout button
+ * - Modern sidebar navigation with purple/cyan theme
+ * - Dark mode toggle
+ * - User info display with avatar
+ * - Smooth animations and hover effects
  * - Responsive design
  */
 
 import { NavLink, Outlet } from 'react-router-dom';
+import { Folder, MessageSquare, LogOut, Sparkles } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { ThemeToggle } from './ThemeToggle';
+import { Button } from './ui/Button';
+import { cn } from '../lib/utils';
 
 export default function Layout() {
   const { user, signOut } = useAuth();
@@ -20,83 +25,102 @@ export default function Layout() {
   };
 
   return (
-    <div className="flex h-screen bg-gray-100">
-      {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
-        {/* Logo/Brand */}
-        <div className="px-6 py-6 border-b border-gray-200">
-          <h1 className="text-xl font-bold text-gray-800">Enterprise RAG</h1>
-        </div>
+    <div className="flex h-screen bg-background">
+      {/* Sidebar with gradient accent */}
+      <aside className="w-64 bg-card border-r border-border flex flex-col relative overflow-hidden">
+        {/* Gradient background decoration */}
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 pointer-events-none" />
 
-        {/* Navigation */}
-        <nav className="flex-1 px-4 py-6 space-y-2">
-          <NavLink
-            to="/vault"
-            className={({ isActive }) =>
-              `flex items-center px-4 py-3 rounded-lg font-medium transition-colors ${
-                isActive
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-100'
-              }`
-            }
-          >
-            <svg
-              className="w-5 h-5 mr-3"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
-              />
-            </svg>
-            Vault
-          </NavLink>
-
-          <NavLink
-            to="/rag-agent"
-            className={({ isActive }) =>
-              `flex items-center px-4 py-3 rounded-lg font-medium transition-colors ${
-                isActive
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-100'
-              }`
-            }
-          >
-            <svg
-              className="w-5 h-5 mr-3"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
-              />
-            </svg>
-            RAG Agent
-          </NavLink>
-        </nav>
-
-        {/* User info and logout */}
-        <div className="border-t border-gray-200 px-4 py-4">
-          <div className="mb-3">
-            <p className="text-xs text-gray-500 mb-1">Logged in as</p>
-            <p className="text-sm font-medium text-gray-800 truncate">
-              {user?.email}
-            </p>
+        {/* Content */}
+        <div className="relative z-10 flex flex-col h-full">
+          {/* Logo/Brand with sparkle effect */}
+          <div className="px-6 py-6 border-b border-border">
+            <div className="flex items-center gap-2">
+              <div className="p-2 rounded-lg bg-gradient-to-br from-primary to-accent">
+                <Sparkles className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h1 className="text-lg font-bold text-foreground">Enterprise RAG</h1>
+                <p className="text-xs text-muted-foreground">AI-Powered Search</p>
+              </div>
+            </div>
           </div>
-          <button
-            onClick={handleLogout}
-            className="w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors text-sm"
-          >
-            Logout
-          </button>
+
+          {/* Navigation */}
+          <nav className="flex-1 px-3 py-6 space-y-1">
+            <NavLink
+              to="/vault"
+              className={({ isActive }) =>
+                cn(
+                  'flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all duration-200 group',
+                  isActive
+                    ? 'bg-primary/10 text-primary shadow-sm'
+                    : 'text-muted-foreground hover:bg-accent/10 hover:text-accent'
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <Folder className={cn('w-5 h-5 transition-transform group-hover:scale-110', isActive && 'text-primary')} />
+                  <span>Vault</span>
+                  {isActive && (
+                    <div className="ml-auto w-1 h-6 rounded-full bg-primary" />
+                  )}
+                </>
+              )}
+            </NavLink>
+
+            <NavLink
+              to="/rag-agent"
+              className={({ isActive }) =>
+                cn(
+                  'flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all duration-200 group',
+                  isActive
+                    ? 'bg-gradient-to-r from-primary/10 to-accent/10 text-primary shadow-sm'
+                    : 'text-muted-foreground hover:bg-accent/10 hover:text-accent'
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <MessageSquare className={cn('w-5 h-5 transition-transform group-hover:scale-110', isActive && 'text-primary')} />
+                  <span>RAG Agent</span>
+                  {isActive && (
+                    <div className="ml-auto">
+                      <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                    </div>
+                  )}
+                </>
+              )}
+            </NavLink>
+          </nav>
+
+          {/* User info and controls */}
+          <div className="border-t border-border px-3 py-4 space-y-3">
+            {/* Theme toggle */}
+            <div className="flex items-center justify-between px-3">
+              <span className="text-sm text-muted-foreground">Theme</span>
+              <ThemeToggle />
+            </div>
+
+            {/* User info */}
+            <div className="px-3 py-2 rounded-lg bg-secondary/50">
+              <p className="text-xs text-muted-foreground mb-1">Signed in as</p>
+              <p className="text-sm font-medium text-foreground truncate">
+                {user?.email}
+              </p>
+            </div>
+
+            {/* Logout button */}
+            <Button
+              onClick={handleLogout}
+              variant="ghost"
+              className="w-full justify-start gap-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+            >
+              <LogOut className="w-4 h-4" />
+              Logout
+            </Button>
+          </div>
         </div>
       </aside>
 
