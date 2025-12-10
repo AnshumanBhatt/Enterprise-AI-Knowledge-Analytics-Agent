@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 class EmbeddingService:
     """Service for generating embeddings"""
 
-    def __init__(self, model: str = "text-embedding-3-small"):
+    def __init__(self, model: str = "text-embedding-3-large"):
         
         self.model = model
         self.embeddings = OpenAIEmbeddings(

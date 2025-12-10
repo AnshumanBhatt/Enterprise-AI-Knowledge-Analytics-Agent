@@ -290,9 +290,3 @@ class SQLAgent():
         #print("\n\nFinal Response: \n\n", response)
         return response
 
-
-
-#agent=SQLAgent()
-#databases={"names":['music_library.sqlite'], "descriptions":['information about differenct musicians and albums']}
-#res=agent("how many musicians are there", databases)
-#print(res)

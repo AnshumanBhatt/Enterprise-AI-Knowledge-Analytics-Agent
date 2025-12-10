@@ -9,13 +9,13 @@ logger = logging.getLogger(__name__)
 class ChunkingService:
     """Service for chunking text documents"""
 
-    def __init__(self, chunk_size: int = 800, chunk_overlap: int = 200):
+    def __init__(self, chunk_size: int = 500, chunk_overlap: int = 80):
         
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
 
         self.text_splitter = CharacterTextSplitter.from_tiktoken_encoder(
-            encoding_name="cl100k_base", chunk_size=1000, chunk_overlap=300
+            encoding_name="cl100k_base", chunk_size=self.chunk_size, chunk_overlap=self.chunk_overlap
         )
 
 

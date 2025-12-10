@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 supabase = create_client(supabase_url, supabase_service_key)
 
 
-chunking_service = ChunkingService(chunk_size=800, chunk_overlap=200)
+chunking_service = ChunkingService(chunk_size=600, chunk_overlap=400)
 embedding_service = EmbeddingService(model="text-embedding-3-small")
 document_service = DocumentService( supabase_url, supabase_anon_key)
 
@@ -43,11 +43,11 @@ async def ingest(
         mode: Extraction mode - 'fast' (default) or 'comprehensive' (includes OCR)
         user_details-> (token, user_info)
     """
-    logger.info(f"Processing file: {file.filename}, mode: {mode}")
+    logger.info(f"Ingesting file: {file.filename}, mode: {mode}")
 
     # Read file content
     content = await file.read()
-
+    logger.info("Extracting text from file")
     # Extract text from file
     try:
         text = read_file_content(file.filename, content, mode=mode)
@@ -69,6 +69,7 @@ async def ingest(
     filename = file.filename.lower()
 
     # Save document to database
+    logger.info("Saving document to database")
     try:
         document = document_service.save_document(user_id, filename, text, auth_token)
         document_id = document["id"]
@@ -77,7 +78,8 @@ async def ingest(
         logger.error(f"Failed to save document: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to save document: {str(e)}")
 
-    #  Chunk the text
+    #  Chunk the text   
+    logger.info("Chunking text")
     try:
         chunks = chunking_service.chunk_text(text, metadata={"filename": filename})
 
@@ -88,6 +90,7 @@ async def ingest(
         raise HTTPException(status_code=500, detail=f"Chunking failed: {str(e)}")
 
     #  Generate embeddings for chunks
+    logger.info("Generating embeddings for chunks")
     try:
         chunk_texts = [chunk["text"] for chunk in chunks]
         embeddings = embedding_service.embed_chunks(chunk_texts)
@@ -97,6 +100,7 @@ async def ingest(
         raise HTTPException(status_code=500, detail=f"Embedding generation failed: {str(e)}")
 
     #  Save chunks with embeddings to database
+    logger.info("Saving chunks to database")
     try:
         saved_count = document_service.save_chunks(document_id, user_id, chunks, embeddings, auth_token)
         logger.info(f"Saved {saved_count} chunks to database")
@@ -117,7 +121,7 @@ async def get_documents(user_info=Depends(get_current_user)):
     """
     Extracts the user_id from the authorization header and returns all the documents for that user_id
     """
-
+    logger.info("Fetching documents for user")
     token=user_info[0]
 
     filenames= document_service.get_documents(token)
@@ -130,6 +134,7 @@ async def del_documents(doc_name: str, user_info=Depends(get_current_user)):
     '''
     Takes in the doc_name and deletes that document and respective chunks for that document
     '''    
+    logger.info(f"Deleting document: {doc_name}")
     token=user_info[0]
     doc_id=document_service.get_doc_id(doc_name, token)
 

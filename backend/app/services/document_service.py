@@ -199,6 +199,13 @@ class DocumentService:
 
         try:
             resp = requests.post(url, json=chunk_records, headers=headers)
+
+            # Log detailed error info before raising
+            if resp.status_code != 201:
+                logger.error(f"Supabase error status: {resp.status_code}")
+                logger.error(f"Supabase error response: {resp.text}")
+                logger.error(f"Sample chunk record (first one): {chunk_records[0] if chunk_records else 'No chunks'}")
+
             resp.raise_for_status()
             resp_data = resp.json()
 
@@ -211,6 +218,8 @@ class DocumentService:
 
         except requests.RequestException as e:
             logger.error(f"Failed to save chunks: {e}")
+            if hasattr(e, 'response') and e.response is not None:
+                logger.error(f"Response body: {e.response.text}")
             raise Exception(f"Failed to save chunks: {str(e)}")
 
     def delete_document_chunks(self, document_id: str, token: str) -> None:

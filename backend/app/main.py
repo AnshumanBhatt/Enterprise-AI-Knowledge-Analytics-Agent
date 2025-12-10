@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from app.api import ingest, generate
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from fastapi.security import HTTPBearer
 import os
 import logging
 import sys
@@ -19,7 +20,8 @@ logging.basicConfig(
 logging.getLogger('utils.file_reader').setLevel(logging.INFO)
 logging.getLogger('api.ingest').setLevel(logging.INFO)
 
-app = FastAPI(title="Simple Agentic RAG API")
+security = HTTPBearer()
+app = FastAPI(title="Simple Agentic RAG API", swagger_ui_parameters={"persistAuthorization": True})
 
 
 app.add_middleware(

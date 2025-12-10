@@ -131,7 +131,7 @@ class RAGAgent():
 
         **If chunks contradict each other:**
         ```
-        ⚠️ **Note:** The documents contain conflicting information on this topic:
+         **Note:** The documents contain conflicting information on this topic:
 
         - Document A states: [claim] [Source: doc_a.pdf]
         - Document B states: [different claim] [Source: doc_b.pdf]
@@ -168,13 +168,13 @@ class RAGAgent():
         ## CRITICAL REMINDERS
         ═══════════════════════════════════════════════════════════════════════════════
 
-        🔴 **MUST DO:**
+         **MUST DO:**
         - Call retrieval_tool at least 2-3 times with different query formulations
         - Cite sources inline using [Source: filename] format
         - Format response in clean markdown
         - Prioritize recall over precision (better to have extra info than miss relevant details)
 
-        🔴 **NEVER DO:**
+         **NEVER DO:**
         - Stop after just one retrieval call (unless extremely trivial query)
         - Make claims without citing sources
         - Speculate or add information not present in retrieved chunks
@@ -222,10 +222,10 @@ class RAGAgent():
 
                 resp.raise_for_status()
                 chunks = resp.json()
-                print("retrieved chunks: \n\n")
-                for chunk in chunks: 
-                    print(chunk)
-                    print("\n\n"+'='*250+"\n\n")
+                #print("retrieved chunks: \n\n")
+                #for chunk in chunks: 
+                #    print(chunk)
+                #    print("\n\n"+'='*250+"\n\n")
                 return chunks
             except Exception as e: 
                 logger.error(f"Failed to retrieve chunks: {e}")

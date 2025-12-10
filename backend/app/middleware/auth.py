@@ -16,7 +16,7 @@ SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY")
 
 supabase: Client = create_client(
     SUPABASE_URL ,
-    SUPABASE_SERVICE_KEY 
+    SUPABASE_SERVICE_KEY
 )
 
 
@@ -35,7 +35,7 @@ async def get_current_user(request: Request) -> dict:
     user_info = supabase.auth.get_user(token)
     if not user_info or not user_info.user:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
-    
+
 
     return (token, user_info)
     
