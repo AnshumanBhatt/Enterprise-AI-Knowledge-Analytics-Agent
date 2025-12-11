@@ -24,7 +24,6 @@ pytesseract
 pandas
 tabulate
 
-# Note: Excluding heavy packages for smaller image:
+# Excluding heavy packages for smaller image:
 # - unstructured[local-inference] (~2GB+ with models)
 # - camelot-py[cv] (needs opencv)
-# Your code gracefully handles these being missing
