@@ -45,7 +45,3 @@ $$;
 -- Grant execute permissions
 GRANT EXECUTE ON FUNCTION match_chunks TO authenticated, anon;
 
--- Note: SECURITY INVOKER ensures the function runs with the caller's permissions
--- This allows RLS policies to work correctly with auth.uid()
--- The <=> operator computes cosine distance
--- Cosine similarity = 1 - cosine distance

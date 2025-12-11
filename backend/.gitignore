@@ -13,7 +13,9 @@ prac.ipynb
 prac.py
 llm_service.py
 *.sqlite
-
+journal.txt
+env.yaml
+prac/
 # Distribution / packaging
 .Python
 build/
