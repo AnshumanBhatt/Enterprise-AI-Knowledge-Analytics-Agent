@@ -11,6 +11,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { MessageSquare, Send } from 'lucide-react';
 import { generateRAGResponseStream } from '../lib/api';
 import { Button } from '../components/ui/Button';
@@ -251,8 +252,36 @@ function StreamingTaskMessage({ tasks, finalResponse }) {
         {/* Show final response as it arrives */}
         {finalResponse && (
           <div className="mt-4 pt-4 border-t border-border/50">
-            <div className="prose prose-sm dark:prose-invert max-w-none">
-              <ReactMarkdown>{finalResponse}</ReactMarkdown>
+            <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:font-bold prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg prose-p:text-foreground prose-a:text-primary prose-strong:text-foreground prose-code:text-foreground prose-pre:bg-secondary prose-li:text-foreground">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  h1: ({node, ...props}) => <h1 className="text-2xl font-bold mt-6 mb-4 text-foreground" {...props} />,
+                  h2: ({node, ...props}) => <h2 className="text-xl font-bold mt-5 mb-3 text-foreground" {...props} />,
+                  h3: ({node, ...props}) => <h3 className="text-lg font-bold mt-4 mb-2 text-foreground" {...props} />,
+                  p: ({node, ...props}) => <p className="mb-4 text-foreground leading-relaxed" {...props} />,
+                  ul: ({node, ...props}) => <ul className="list-disc list-inside mb-4 space-y-2 text-foreground" {...props} />,
+                  ol: ({node, ...props}) => <ol className="list-decimal list-inside mb-4 space-y-2 text-foreground" {...props} />,
+                  li: ({node, ...props}) => <li className="text-foreground" {...props} />,
+                  code: ({node, inline, ...props}) =>
+                    inline ? (
+                      <code className="bg-secondary px-1.5 py-0.5 rounded text-sm text-foreground font-mono" {...props} />
+                    ) : (
+                      <code className="block bg-secondary p-4 rounded-lg text-sm text-foreground font-mono overflow-x-auto" {...props} />
+                    ),
+                  pre: ({node, ...props}) => <pre className="bg-secondary p-4 rounded-lg overflow-x-auto mb-4" {...props} />,
+                  a: ({node, ...props}) => <a className="text-primary hover:underline" {...props} />,
+                  strong: ({node, ...props}) => <strong className="font-bold text-foreground" {...props} />,
+                  table: ({node, ...props}) => <table className="w-full border-collapse border border-border mb-4" {...props} />,
+                  thead: ({node, ...props}) => <thead className="bg-secondary" {...props} />,
+                  tbody: ({node, ...props}) => <tbody {...props} />,
+                  tr: ({node, ...props}) => <tr className="border-b border-border" {...props} />,
+                  th: ({node, ...props}) => <th className="border border-border px-4 py-2 text-left font-bold text-foreground" {...props} />,
+                  td: ({node, ...props}) => <td className="border border-border px-4 py-2 text-foreground" {...props} />,
+                }}
+              >
+                {finalResponse}
+              </ReactMarkdown>
             </div>
           </div>
         )}
@@ -289,8 +318,36 @@ function AssistantMessage({ content, tasks }) {
         )}
 
         {/* Markdown response */}
-        <div className="prose prose-sm dark:prose-invert max-w-none">
-          <ReactMarkdown>{content}</ReactMarkdown>
+        <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:font-bold prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg prose-p:text-foreground prose-a:text-primary prose-strong:text-foreground prose-code:text-foreground prose-pre:bg-secondary prose-li:text-foreground">
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              h1: ({node, ...props}) => <h1 className="text-2xl font-bold mt-6 mb-4 text-foreground" {...props} />,
+              h2: ({node, ...props}) => <h2 className="text-xl font-bold mt-5 mb-3 text-foreground" {...props} />,
+              h3: ({node, ...props}) => <h3 className="text-lg font-bold mt-4 mb-2 text-foreground" {...props} />,
+              p: ({node, ...props}) => <p className="mb-4 text-foreground leading-relaxed" {...props} />,
+              ul: ({node, ...props}) => <ul className="list-disc list-inside mb-4 space-y-2 text-foreground" {...props} />,
+              ol: ({node, ...props}) => <ol className="list-decimal list-inside mb-4 space-y-2 text-foreground" {...props} />,
+              li: ({node, ...props}) => <li className="text-foreground" {...props} />,
+              code: ({node, inline, ...props}) =>
+                inline ? (
+                  <code className="bg-secondary px-1.5 py-0.5 rounded text-sm text-foreground font-mono" {...props} />
+                ) : (
+                  <code className="block bg-secondary p-4 rounded-lg text-sm text-foreground font-mono overflow-x-auto" {...props} />
+                ),
+              pre: ({node, ...props}) => <pre className="bg-secondary p-4 rounded-lg overflow-x-auto mb-4" {...props} />,
+              a: ({node, ...props}) => <a className="text-primary hover:underline" {...props} />,
+              strong: ({node, ...props}) => <strong className="font-bold text-foreground" {...props} />,
+              table: ({node, ...props}) => <table className="w-full border-collapse border border-border mb-4" {...props} />,
+              thead: ({node, ...props}) => <thead className="bg-secondary" {...props} />,
+              tbody: ({node, ...props}) => <tbody {...props} />,
+              tr: ({node, ...props}) => <tr className="border-b border-border" {...props} />,
+              th: ({node, ...props}) => <th className="border border-border px-4 py-2 text-left font-bold text-foreground" {...props} />,
+              td: ({node, ...props}) => <td className="border border-border px-4 py-2 text-foreground" {...props} />,
+            }}
+          >
+            {content}
+          </ReactMarkdown>
         </div>
       </div>
     </div>
