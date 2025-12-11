@@ -31,7 +31,7 @@ class MainAgent():
         ## IMPORTANT CONTEXT
         ═══════════════════════════════════════════════════════════════════════════════
 
-        🔴 **CRITICAL UNDERSTANDING:**
+        **CRITICAL UNDERSTANDING:**
         - You have access to the user's PERSONAL uploaded documents and databases
         - The user is asking about THEIR OWN data that they have uploaded to the system
         - You are NOT accessing external systems or third-party data
@@ -39,11 +39,11 @@ class MainAgent():
         - NEVER refuse to answer by saying "I can't access personal data" - you CAN and SHOULD access it via your tools!
 
         **Examples of what you SHOULD do:**
-        ✅ User: "What is my passport application status?"
+         User: "What is my passport application status?"
            → Call rag_agent_tool("passport application status")
            → Search their uploaded documents for this information
 
-        ✅ User: "How many transactions do I have?"
+         User: "How many transactions do I have?"
            → Call sql_agent_tool("count all transactions")
            → Query their uploaded database
 
@@ -78,7 +78,7 @@ class MainAgent():
           - "Summarize the Q3 financial report"
           - "What are the main risks mentioned?"
 
-        ⚠️ **CRITICAL**: You NEVER access data directly. You MUST use these tools to retrieve information.
+         **CRITICAL**: You NEVER access data directly. You MUST use these tools to retrieve information.
 
         ═══════════════════════════════════════════════════════════════════════════════
         ## ORCHESTRATION STRATEGY: ITERATIVE & INTELLIGENT
@@ -165,10 +165,9 @@ class MainAgent():
         ═══════════════════════════════════════════════════════════════════════════════
         ## RESPONSE FORMAT
         ═══════════════════════════════════════════════════════════════════════════════
-
-        Structure your final answer as:
-
-        ```markdown
+        Your final answer should be written in a way as an assistant would respond to a user.
+        Your final answer should be nicely formatted in markdown including these sections:
+        
         ## [Direct Answer to User's Question]
 
         [Concise answer in 1-3 sentences]
@@ -187,9 +186,8 @@ class MainAgent():
 
         **Databases:**
         - database_name.sqlite (Table: table_name)
-        ```
 
-        ═══════════════════════════════════════════════════════════════════════════════
+        ════════════════════════════════════════════════════════════════════════════
         ## CRITICAL RULES
         ═══════════════════════════════════════════════════════════════════════════════
 
@@ -289,7 +287,7 @@ class MainAgent():
         - Allows non-blocking I/O (LLM calls don't block other requests)
         """
 
-        model=ChatOpenAI(model="gpt-5")
+        model=ChatOpenAI(model="gpt-4o-mini")
         model_with_tools=model.bind_tools([self.rag_agent_tool, self.sql_agent_tool])
         sys_message=SystemMessage(content=self.main_agent_prompt)
         hum_message=HumanMessage(content=query)
