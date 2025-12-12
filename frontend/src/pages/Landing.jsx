@@ -108,13 +108,6 @@ export default function Landing() {
             )}
           </div>
         </div>
-
-        {/* Footer */}
-        <div className="mt-16 text-center">
-          <p className="text-sm text-muted-foreground">
-            Powered by OpenAI GPT-4o, LangChain, and PostgreSQL pgvector
-          </p>
-        </div>
       </div>
     </div>
   );
